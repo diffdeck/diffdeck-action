@@ -1,6 +1,46 @@
-# diffdeck-action
+# DiffDeck Action
 
-GitHub Action that renders + uploads **Storybook screenshots** and uploads
+[![Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-DiffDeck-purple?logo=github)](https://github.com/marketplace/actions/diffdeck)
+[![Release](https://img.shields.io/github/v/release/diffdeck/diffdeck-action)](https://github.com/diffdeck/diffdeck-action/releases)
+[![License: MIT](https://img.shields.io/github/license/diffdeck/diffdeck-action)](./LICENSE)
+
+**Visual review for Storybook.** Every pull request gets its stories screenshotted and
+diffed against the baseline, with a hosted review page and a GitHub check. Playwright
+recordings can be uploaded alongside. Powered by
+[DiffDeck](https://diffdeck.ai/?utm_source=github&utm_medium=readme&utm_campaign=diffdeck-action).
+
+## Quick start
+
+1. Add your DiffDeck project token (shown when you add a repository in
+   [DiffDeck](https://diffdeck.ai/?utm_source=github&utm_medium=readme&utm_campaign=diffdeck-action))
+   as a repository secret named `DIFFDECK_TOKEN`.
+2. Add Playwright as a devDependency (`npm i -D playwright`).
+3. Add a workflow:
+
+```yaml
+name: DiffDeck
+on: [push, pull_request]
+
+jobs:
+  diffdeck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build-storybook -- --output-dir storybook-static --webpack-stats-json
+      - uses: diffdeck/diffdeck-action@v1
+        with:
+          token: ${{ secrets.DIFFDECK_TOKEN }}
+```
+
+---
+
+This GitHub Action renders + uploads **Storybook screenshots** and uploads
 **Playwright recordings** to [DiffDeck](https://diffdeck.ai) for hosted visual
 review and screenshot diffs.
 
@@ -159,6 +199,7 @@ For recordings, a sidecar's `product` field overrides the input per video.
 | `token`            | yes      | —                                      | DiffDeck project token. Use a repository secret (e.g. `${{ secrets.DIFFDECK_TOKEN }}`).         |
 | `dir`              | no       | `storybook-static`                     | Built Storybook static directory (for `screenshot`/`storybook`).                                |
 | `video`            | no       | —                                      | Recorded Playwright video file (for `recording`).                                               |
+| `videos`           | no       | —                                      | Multiple recordings for `recording` mode: a directory (searched recursively for `.webm`/`.mp4`/`.mov`/`.mkv`, e.g. `test-results`) or a glob. One upload per video. |
 | `product`          | no       | —                                      | Monorepo product key (e.g. `web-app`) — see [Monorepos](#monorepos-multiple-products-per-repo). Empty = the repo's default product. |
 | `host`             | no       | _(CLI default — `https://diffdeck.ai`)_| DiffDeck base URL. Set only for self-hosted / non-default deployments.                          |
 | `branch`           | no       | `github.head_ref \|\| github.ref_name` | Branch the upload is for.                                                                        |
@@ -176,6 +217,8 @@ For recordings, a sidecar's `product` field overrides the input per video.
 | `settle`           | no       | _(CLI default — `500`)_                | Milliseconds to wait after each story renders before screenshotting.                             |
 | `full`             | no       | `false`                                | Force a full render (disable incremental/TurboSnap scoping).                                     |
 | `stats`            | no       | _(`<dir>/preview-stats.json`)_         | Webpack stats JSON for incremental scoping.                                                      |
+| `global`           | no       | —                                      | Comma-separated regexes of extra paths that force a full render (added to the built-in globals: lockfiles, `.storybook/`, tailwind/postcss config). |
+| `global-exclude`   | no       | —                                      | Comma-separated regexes of paths exempt from the global rule, scoped through the module graph instead (e.g. `(^|/)\.storybook/mocks/`). |
 | `test`             | no       | —                                      | Recording: test title.                                                                           |
 | `file`             | no       | —                                      | Recording: test file path.                                                                       |
 | `test-id`          | no       | —                                      | Recording: stable test identifier.                                                              |
@@ -190,6 +233,19 @@ For recordings, a sidecar's `product` field overrides the input per video.
 | Output | Description                                                          |
 | ------ | ------------------------------------------------------------------- |
 | `url`  | URL of the uploaded build / recording on DiffDeck (parsed from CLI). |
+
+## Caching
+
+- **Playwright browsers** (`~/.cache/ms-playwright`) are cached between runs in `screenshot` mode (`cache-browsers`, default `true`).
+- **Screenshot traces** (dependency graph and browser traces) are saved in GitHub Actions cache, scoped to the DiffDeck host, product, build directory and runner platform (`cache-traces`, default `true`). A cold or evicted cache just triggers a full capture; set `full: true` to force one and re-warm the cache.
+
+## Release notes (next tag)
+
+- Marketplace listing: shorter `description`, README rewritten with quick start, badge and complete input table (`videos`, `global`, `global-exclude` were undocumented).
+
+## Links
+
+[diffdeck.ai](https://diffdeck.ai/?utm_source=github&utm_medium=readme&utm_campaign=diffdeck-action) · [CLI](https://www.npmjs.com/package/@diffdeckai/cli) · [Playwright reporter](https://www.npmjs.com/package/@diffdeckai/playwright-reporter)
 
 ## How it works
 

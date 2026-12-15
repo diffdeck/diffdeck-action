@@ -1,5 +1,5 @@
 name: "DiffDeck"
-description: "Render + upload Storybook screenshots and Playwright recordings to DiffDeck for hosted visual review and screenshot diffs."
+description: "Visual review for Storybook: upload screenshots and Playwright recordings to DiffDeck for hosted diffs."
 author: "DiffDeck"
 branding:
   icon: "eye"

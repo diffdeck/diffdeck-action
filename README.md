@@ -239,10 +239,6 @@ For recordings, a sidecar's `product` field overrides the input per video.
 - **Playwright browsers** (`~/.cache/ms-playwright`) are cached between runs in `screenshot` mode (`cache-browsers`, default `true`).
 - **Screenshot traces** (dependency graph and browser traces) are saved in GitHub Actions cache, scoped to the DiffDeck host, product, build directory and runner platform (`cache-traces`, default `true`). A cold or evicted cache just triggers a full capture; set `full: true` to force one and re-warm the cache.
 
-## Release notes (next tag)
-
-- Marketplace listing: shorter `description`, README rewritten with quick start, badge and complete input table (`videos`, `global`, `global-exclude` were undocumented).
-
 ## Links
 
 [diffdeck.ai](https://diffdeck.ai/?utm_source=github&utm_medium=readme&utm_campaign=diffdeck-action) · [CLI](https://www.npmjs.com/package/@diffdeckai/cli) · [Playwright reporter](https://www.npmjs.com/package/@diffdeckai/playwright-reporter)
